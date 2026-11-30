@@ -203,7 +203,8 @@ func ConvertWorkload(state *project.State, workloadName string) ([]machineryMeta
 
 	if spec.Service != nil && len(spec.Service.Ports) > 0 {
 		portList := make([]coreV1.ServicePort, 0, len(spec.Service.Ports))
-		for portName, port := range spec.Service.Ports {
+		for _, portName := range slices.Sorted(maps.Keys(spec.Service.Ports)) {
+			port := spec.Service.Ports[portName]
 			var proto = coreV1.ProtocolTCP
 			if port.Protocol != nil && *port.Protocol != "" {
 				proto = coreV1.Protocol(strings.ToUpper(string(*port.Protocol)))
