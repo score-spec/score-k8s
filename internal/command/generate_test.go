@@ -762,6 +762,80 @@ containers:
 	assert.Regexp(t, `(?s)initContainers.*name: init-a.*name: init-b`, string(raw))
 }
 
+func TestGenerate_output_is_deterministic(t *testing.T) {
+	td := changeToTempDir(t)
+	_, _, err := executeAndResetCommand(context.Background(), rootCmd, []string{"init", "--no-sample"})
+	require.NoError(t, err)
+
+	// One file per generate call: executeAndResetCommand does not reset a flag's Changed state,
+	// so once an earlier test has set --image, generate rejects zero or several files.
+	for _, name := range []string{"worker", "web", "queue", "db", "cache", "api"} {
+		assert.NoError(t, os.WriteFile(filepath.Join(td, name+".score.yaml"), []byte(fmt.Sprintf(`
+apiVersion: score.dev/v1b1
+metadata:
+  name: %s
+containers:
+  main:
+    image: nginx:latest
+service:
+  ports:
+    http:
+      port: 80
+    https:
+      port: 443
+    metrics:
+      port: 9090
+    admin:
+      port: 8081
+`, name)), 0644))
+		_, _, err = executeAndResetCommand(context.Background(), rootCmd, []string{
+			"generate", "-o", "manifests.yaml", "--", name + ".score.yaml",
+		})
+		require.NoError(t, err)
+	}
+
+	// The state file is reloaded on every run, so each run ranges over a newly built workloads map.
+	var first string
+	for i := 0; i < 10; i++ {
+		_, _, err = executeAndResetCommand(context.Background(), rootCmd, []string{
+			"generate", "-o", "manifests.yaml", "--", "api.score.yaml",
+		})
+		require.NoError(t, err)
+		raw, err := os.ReadFile(filepath.Join(td, "manifests.yaml"))
+		require.NoError(t, err)
+		if i == 0 {
+			first = string(raw)
+			continue
+		}
+		require.Equal(t, first, string(raw), "generate run %d produced different manifests", i)
+	}
+
+	var got []string
+	decoder := yaml.NewDecoder(strings.NewReader(first))
+	for {
+		var doc struct {
+			Kind     string `yaml:"kind"`
+			Metadata struct {
+				Name string `yaml:"name"`
+			} `yaml:"metadata"`
+		}
+		decErr := decoder.Decode(&doc)
+		if decErr == io.EOF {
+			break
+		}
+		require.NoError(t, decErr)
+		got = append(got, doc.Kind+"/"+doc.Metadata.Name)
+	}
+	assert.Equal(t, []string{
+		"Service/api", "Deployment/api",
+		"Service/cache", "Deployment/cache",
+		"Service/db", "Deployment/db",
+		"Service/queue", "Deployment/queue",
+		"Service/web", "Deployment/web",
+		"Service/worker", "Deployment/worker",
+	}, got, "workload manifests must be emitted in workload name order")
+}
+
 func TestGenerateWithKyamlFormat(t *testing.T) {
 	td := changeToTempDir(t)
 	stdout, _, err := executeAndResetCommand(context.Background(), rootCmd, []string{"init"})

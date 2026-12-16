@@ -20,6 +20,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -261,7 +262,7 @@ manifests. All resources and links between Workloads will be resolved and provis
 			}
 		}
 
-		for workloadName := range state.Workloads {
+		for _, workloadName := range slices.Sorted(maps.Keys(state.Workloads)) {
 			manifests, err := convert.ConvertWorkload(state, workloadName)
 			if err != nil {
 				return errors.Wrapf(err, "workload: %s: failed to convert", workloadName)
