@@ -79,7 +79,7 @@ the new provisioners will take precedence.
 To adjust the generated manifests, or perform post processing actions, you can use the --patch-templates flag to provide
 one or more template files by uri. Each template file is stored in the project and then evaluated as a 
 Golang text/template and should output a yaml/json encoded array of patches. Each patch is an object with required 'op' 
-(set or delete), 'patch' (a dot-separated json path), a 'value' if the 'op' == 'set', and an optional 'description' for 
+(set or delete), 'path' (a dot-separated json path), a 'value' if the 'op' == 'set', and an optional 'description' for 
 showing in the logs. The template has access to '.Manifests' and '.Workloads'.
 
 Usage:
@@ -146,7 +146,7 @@ Examples:
   score-k8s generate score.yaml --image=nginx:latest
 
   # Provide overrides when one score file is provided
-  score-k8s generate score.yaml --override-file=./overrides.score.yaml --override-property=metadata.key=value
+  score-k8s generate score.yaml --overrides-file=./overrides.score.yaml --override-property=metadata.key=value
 
   # Set namespace for all resources
   score-k8s generate score.yaml --namespace=test-ns
@@ -162,7 +162,7 @@ Flags:
       --image string                    An optional container image to use for any container with image == '.'
   -o, --output string                   The output manifests file to write the manifests to (default "manifests.yaml")
       --format string                   The output format for the manifests: 'yaml' or 'kyaml' (default "yaml")
-      --override-property stringArray   An optional set of path=key overrides to set or remove
+      --override-property stringArray   An optional set of path=value overrides to set or remove
       --overrides-file string           An optional file of Score overrides to merge in
       --namespace string               An optional namespace to set for all generated resources
       --generate-namespace              If true, generate a namespace manifest (requires --namespace to be set)

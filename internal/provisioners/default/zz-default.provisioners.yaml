@@ -114,7 +114,7 @@
 # persistent volume and claims.
 - uri: template://default-provisioners/volume
   type: volume
-  description: Creates a persistent volume that can be mounted on a workload.
+  description: Creates an emptyDir volume that can be mounted on a workload.
   outputs: |
     source:
       emptyDir: {}

@@ -78,10 +78,7 @@ manifests. All resources and links between Workloads will be resolved and provis
   score-k8s generate score.yaml --image=nginx:latest
 
   # Provide overrides when one score file is provided
-  score-k8s generate score.yaml --override-file=./overrides.score.yaml --override-property=metadata.key=value
-
-  # Patch resulting manifests
-  score-k8s generate score.yaml --patch-manifests */*/metadata.annotations.key=value --patch-manifests Deployment/foo/spec.replicas=4
+  score-k8s generate score.yaml --overrides-file=./overrides.score.yaml --override-property=metadata.key=value
 
   # Set namespace for all resources
   score-k8s generate score.yaml --namespace=test-ns
@@ -417,7 +414,7 @@ func init() {
 	generateCmd.Flags().StringP(generateCmdOutputFlag, "o", "manifests.yaml", "The output manifests file to write the manifests to")
 	generateCmd.Flags().String(generateCmdFormatFlag, outputFormatYaml, "The output format for the manifests: 'yaml' or 'kyaml'")
 	generateCmd.Flags().String(generateCmdOverridesFileFlag, "", "An optional file of Score overrides to merge in")
-	generateCmd.Flags().StringArray(generateCmdOverridePropertyFlag, []string{}, "An optional set of path=key overrides to set or remove")
+	generateCmd.Flags().StringArray(generateCmdOverridePropertyFlag, []string{}, "An optional set of path=value overrides to set or remove")
 	generateCmd.Flags().StringP(generateCmdImageFlag, "i", "", "An optional container image to use for any container with image == '.'")
 	generateCmd.Flags().StringP(generateCmdNamespaceFlag, "n", "", "An optional namespace to set for all generated resources")
 	generateCmd.Flags().Bool(generateCmdGenerateNamespaceFlag, false, "If true, generate a namespace manifest. Requires --namespace to be set")

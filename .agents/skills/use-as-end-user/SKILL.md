@@ -164,7 +164,7 @@ score-k8s generate score.yaml --override-property 'containers.web.variables.DEBU
 score-k8s generate score.yaml --override-property 'resources.thing='   # remove a key
 ```
 
-The flag is `--overrides-file` (plural); the help text example spells it `--override-file`, which will not work. Both override flags require **exactly one** Score file on the command line. `--override-property` values are parsed as YAML.
+The flag is `--overrides-file` (plural). Both override flags require **exactly one** Score file on the command line. `--override-property` values are parsed as YAML.
 
 ### Changing the generated manifests
 
@@ -239,7 +239,7 @@ Common errors:
 | `unknown flag: --override-file` | The flag is `--overrides-file`. |
 | `resource '...' is not supported by any provisioner` | The type is not in `provisioners list`. Fix the typo, or install a provisioner for it. |
 | `unresolved secret ref in manifest` | A secret output (e.g. a password) was used somewhere that cannot take a Secret reference, such as inside a provisioner-emitted manifest. Use it only in container `variables` or file `content`. |
-| `--patch-manifests` is an unknown flag | It appears in the `generate --help` examples but is not implemented. Use `--patch-templates` at `init`, or Kustomize. |
+| `--patch-manifests` is an unknown flag | The flag was removed. Use `--patch-templates` at `init`, or Kustomize. |
 | `unknown workload` / `unknown service port` from `service-port` | `params.workload` must match a workload already in the state, `params.port` a key under its `service.ports`. |
 | `route` fails with a `params.path`, `params.host` or `params.port` message | Path starts with `/` and does not end with one, host is a valid hostname, port is a named service port or its number. |
 | `HTTPRoute` rejected by `kubectl apply` ("no matches for kind") | Gateway API CRDs are not installed in the cluster. |
