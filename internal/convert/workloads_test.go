@@ -907,6 +907,45 @@ func TestConvertWorkload_BeforeIndependentInitsStayAlphabetical(t *testing.T) {
 	}
 }
 
+func TestConvertWorkload_ServicePortsSortedByName(t *testing.T) {
+	// Service ports are declared as a map, so they must be emitted in name order for re-running
+	// generate on an unchanged Score file to produce identical manifests. The map is rebuilt on
+	// every iteration, with the names inserted in reverse order, so that map order would show up.
+	names := []string{"web", "metrics", "https", "http", "grpc", "admin"}
+	expected := []string{"admin", "grpc", "http", "https", "metrics", "web"}
+
+	for i := 0; i < 50; i++ {
+		ports := make(map[string]scoretypes.ServicePort, len(names))
+		for j, name := range names {
+			ports[name] = scoretypes.ServicePort{Port: 8000 + j}
+		}
+
+		state := new(project.State)
+		state, err := state.WithWorkload(&scoretypes.Workload{
+			Metadata:   map[string]interface{}{"name": "example"},
+			Containers: map[string]scoretypes.Container{"main": {Image: "my-app:latest"}},
+			Service:    &scoretypes.WorkloadService{Ports: ports},
+		}, nil, project.WorkloadExtras{InstanceSuffix: "-test"})
+		require.NoError(t, err)
+
+		manifests, err := ConvertWorkload(state, "example")
+		require.NoError(t, err)
+
+		var seen bool
+		for _, m := range manifests {
+			if svc, ok := m.(*coreV1.Service); ok {
+				seen = true
+				got := make([]string, 0, len(svc.Spec.Ports))
+				for _, p := range svc.Spec.Ports {
+					got = append(got, p.Name)
+				}
+				require.Equal(t, expected, got, "service ports must be emitted deterministically (iteration %d)", i)
+			}
+		}
+		require.True(t, seen, "no Service found in manifests")
+	}
+}
+
 // initContainerNames returns the init container names of a deployment in manifest order.
 func initContainerNames(dep *v1.Deployment) []string {
 	names := make([]string, 0, len(dep.Spec.Template.Spec.InitContainers))
