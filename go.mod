@@ -7,7 +7,7 @@ toolchain go1.27.5
 require (
 	dario.cat/mergo v1.0.2
 	github.com/Masterminds/sprig/v3 v3.3.0
-	github.com/go-viper/mapstructure/v2 v2.5.0
+	github.com/go-viper/mapstructure/v2 v2.6.0
 	github.com/pkg/errors v0.9.1
 	github.com/score-spec/score-go v1.25.0
 	github.com/spf13/cobra v1.10.2
